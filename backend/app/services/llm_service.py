@@ -153,14 +153,17 @@ def _extractive_grounded_answer(question: str, chunks: List[Dict[str, Any]]) -> 
         # Strip our leading context header bracket if present
         raw = re.sub(r"^\[[^\]]+\]\s*", "", raw).strip()
 
-        # Keep table records readable as a whole block when top-ranked
+        # Keep table records readable as a whole block ONLY when the table actually matches
+        # the core topic tokens of the question (avoids dumping unrelated fee rows).
         if meta.get("chunk_type") == "table" and rank == 0:
             lines = [ln.strip() for ln in raw.split("\n") if ln.strip()]
-            # Drop generic title line
             body_lines = [ln for ln in lines if not ln.startswith("Structured Table —")]
             if body_lines:
-                snippet = "\n".join(f"- {ln}" for ln in body_lines[:6])
-                return f"According to the **{meta.get('short_name')}** policy ({meta.get('section')}):\n{snippet}"
+                table_tokens = set(tokenize(" ".join(body_lines)))
+                core_overlap = len(q_tokens & table_tokens) / max(len(q_tokens), 1)
+                if core_overlap >= 0.45:
+                    snippet = "\n".join(f"- {ln}" for ln in body_lines[:6])
+                    return f"According to the **{meta.get('short_name')}** policy ({meta.get('section')}):\n{snippet}"
 
         # Split into bullet points / sentences
         parts = re.split(r"\n+|(?<=[.!?])\s+(?=[A-Z₹0-9])", raw)

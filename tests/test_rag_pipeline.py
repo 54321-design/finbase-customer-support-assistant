@@ -156,6 +156,21 @@ class TestConversationMemory:
         assert mem.clear(cid) is True
         assert mem.get_history(cid) == []
 
+    def test_card_tier_contrast_follow_up(self):
+        mem = ConversationMemory()
+        cid = "card_sess"
+        mem.add_turn(
+            cid,
+            "What is the annual fee for the FinBase Luxe card?",
+            "What is the annual fee for the FinBase Luxe card?",
+            "Annual fee is ₹999 + 18% GST.",
+            ["credit_cards"],
+        )
+        rewritten = mem.rewrite_follow_up("and what about the metal card?", cid)
+        assert "annual fee" in rewritten.lower()
+        assert "metal" in rewritten.lower()
+        assert "luxe" not in rewritten.lower()
+
 
 class TestSafeguards:
     def test_prompt_injection_detection(self):

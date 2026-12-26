@@ -107,15 +107,26 @@ class ConversationMemory:
         word_count = len(q_clean.split())
         looks_like_followup = any(re.search(pat, q_lower) for pat in FOLLOW_UP_PATTERNS)
 
+        # Special case: card tier switch like "What about the Metal card?" or "and what about the metal card?"
+        tier_match = re.search(r"\b(neo|luxe|metal)\b", q_lower)
+        is_contrast_followup = bool(
+            re.search(r"\b(what|how)\s+about\b", q_lower)
+            or re.match(r"^(and|also|same\s+for|what\s+for)\b", q_lower)
+        )
+        last_turn = history[-1]
+        if tier_match and is_contrast_followup and word_count <= 10:
+            new_tier = tier_match.group(1)
+            prev_q = last_turn.standalone_query
+            # Replace previous card tier directly so embedding hits the exact same attribute (e.g., annual fee)
+            if re.search(r"\b(neo|luxe|metal)\b", prev_q, re.IGNORECASE):
+                return re.sub(r"\b(neo|luxe|metal)\b", new_tier.capitalize(), prev_q, flags=re.IGNORECASE)
+            return f"{prev_q} — Follow-up for {new_tier.capitalize()} card: {q_clean}"
+
         if (looks_like_followup and not has_explicit_anchor) or (word_count <= 5 and not has_explicit_anchor):
-            last_turn = history[-1]
-            # Anchor using the previous standalone query so multi-turn chains stay coherent
             context_ref = last_turn.standalone_query
             return f"{context_ref} — Follow-up: {q_clean}"
 
-        # Special case: card tier switch like "What about the Metal card?"
-        if re.match(r"^(what|how)\s+about\b", q_lower) and word_count <= 8:
-            last_turn = history[-1]
-            return f"{last_turn.standalone_query} — Follow-up comparison: {q_clean}"
+        if is_contrast_followup and word_count <= 9:
+            return f"{last_turn.standalone_query} — Follow-up: {q_clean}"
 
         return q_clean
