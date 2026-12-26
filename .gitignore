@@ -1,0 +1,28 @@
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.coverage
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+
+# Node / Frontend
+node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Logs & Temp
+*.log
+.DS_Store
+Thumbs.db
+
+# Generated runtime artifacts (vector_store is rebuilt deterministically from backend/data/*.pdf)
+backend/vector_store/
+backend/app/evaluation/results_raw.json
