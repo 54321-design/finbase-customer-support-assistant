@@ -7,7 +7,6 @@ import {
   Banknote,
   Shield,
   ArrowUpRight,
-  AlertTriangle,
 } from 'lucide-react';
 
 const CATEGORY_PROMPTS = [
@@ -55,33 +54,14 @@ const CATEGORY_PROMPTS = [
   },
 ];
 
-const EXTRA_TESTS = [
-  {
-    label: 'Cross-Document Query',
-    query: 'What is the UPI daily limit after PIN reset and what is the minimum FD deposit amount?',
-    safe: false,
-  },
-  {
-    label: 'Unsupported Query (Abstention)',
-    query: 'Does FinBase provide a home loan with a 30-year tenure?',
-    safe: true,
-  },
-  {
-    label: 'Follow-Up Starter (FD Rate)',
-    query: 'What is the interest rate for a 1-year fixed deposit?',
-    safe: false,
-  },
-];
-
 export default function SuggestedQuestions({ onPick }) {
   return (
     <div className="welcome-wrap">
       <div className="hero-badge">FinBase Official Policy Assistant · Effective Oct 1, 2026</div>
       <h2 className="hero-title">How can we help you today?</h2>
       <p className="hero-desc">
-        Ask anything about FinBase financial products. Every answer is retrieved from the six
-        official policy PDFs using Hybrid Search (Dense Vector + BM25 RRF) and backed by verifiable
-        citations.
+        Ask any question about FinBase products and policies. Every answer is grounded strictly in
+        our official documents with verifiable source citations.
       </p>
 
       <div className="category-grid">
@@ -102,22 +82,6 @@ export default function SuggestedQuestions({ onPick }) {
             </button>
           );
         })}
-      </div>
-
-      <div className="quick-tests">
-        <div className="quick-tests-label">Try Recommended Demo & Safeguard Queries</div>
-        <div className="quick-chips">
-          {EXTRA_TESTS.map((t) => (
-            <button
-              key={t.label}
-              className={`quick-chip ${t.safe ? 'warn' : ''}`}
-              onClick={() => onPick(t.query)}
-            >
-              {t.safe && <AlertTriangle size={13} />}
-              <span>{t.label}</span>
-            </button>
-          ))}
-        </div>
       </div>
     </div>
   );

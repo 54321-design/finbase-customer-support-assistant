@@ -1,25 +1,12 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   MessageSquare,
   BarChart3,
   FileText,
-  Landmark,
-  Shield,
-  CreditCard,
-  Smartphone,
-  Wallet,
-  Banknote,
+  ChevronDown,
+  ChevronRight,
   X,
 } from 'lucide-react';
-
-const CATEGORY_ICON = {
-  fixed_deposits_wealth: Landmark,
-  payments_upi: Smartphone,
-  credit_cards: CreditCard,
-  savings_banking: Wallet,
-  personal_loans: Banknote,
-  kyc_security: Shield,
-};
 
 export default function Sidebar({
   documents,
@@ -31,6 +18,8 @@ export default function Sidebar({
   isOpen,
   onClose,
 }) {
+  const [showDocs, setShowDocs] = useState(false);
+
   return (
     <>
       {isOpen && <div className="sidebar-backdrop" onClick={onClose} />}
@@ -39,7 +28,7 @@ export default function Sidebar({
           <div className="brand-logo">FB</div>
           <div>
             <div className="brand-name">FinBase AI</div>
-            <div className="brand-tag">RAG Customer Support</div>
+            <div className="brand-tag">Customer Support</div>
           </div>
           <button className="icon-btn mobile-only ml-auto" onClick={onClose} aria-label="Close sidebar">
             <X size={18} />
@@ -47,7 +36,7 @@ export default function Sidebar({
         </div>
 
         <nav className="nav-section">
-          <div className="nav-label">Workspace</div>
+          <div className="nav-label">Menu</div>
           <button
             className={`nav-item ${activeView === 'chat' ? 'active' : ''}`}
             onClick={() => {
@@ -66,59 +55,58 @@ export default function Sidebar({
             }}
           >
             <BarChart3 size={17} />
-            <span>Evaluation Dashboard</span>
+            <span>Evaluation</span>
           </button>
         </nav>
 
-        <div className="nav-section kb-list">
-          <div className="nav-label-row">
-            <span className="nav-label">Knowledge Base (6 PDFs)</span>
-            {selectedCategory && (
-              <button className="link-reset" onClick={() => onSelectCategory(null)}>
-                All
-              </button>
+        <div className="nav-section kb-compact">
+          <button
+            className="kb-toggle"
+            onClick={() => setShowDocs((prev) => !prev)}
+            aria-expanded={showDocs}
+          >
+            <FileText size={15} />
+            <span>Policy Docs ({documents.length || 6})</span>
+            {showDocs ? (
+              <ChevronDown size={14} className="ml-auto" />
+            ) : (
+              <ChevronRight size={14} className="ml-auto" />
             )}
-          </div>
-          <p className="kb-hint">Click a policy to scope retrieval, or leave unselected for cross-doc search.</p>
+          </button>
 
-          {documents.map((doc) => {
-            const Icon = CATEGORY_ICON[doc.category] || FileText;
-            const active = selectedCategory === doc.category;
-            return (
-              <button
-                key={doc.filename}
-                className={`kb-card ${active ? 'active' : ''}`}
-                onClick={() => {
-                  onSelectCategory(active ? null : doc.category);
-                  onSelectView('chat');
-                  onClose();
-                }}
-              >
-                <div className="kb-card-top">
-                  <Icon size={15} className="kb-icon" />
-                  <span className="kb-short">{doc.short_name}</span>
-                </div>
-                <div className="kb-meta">
-                  <span>{doc.filename}</span>
-                  <span>{doc.indexed_chunks} chunks</span>
-                </div>
-                <div className="kb-code">{doc.document_code}</div>
-              </button>
-            );
-          })}
+          {showDocs && (
+            <div className="kb-dropdown">
+              {selectedCategory && (
+                <button className="kb-clear-btn" onClick={() => onSelectCategory(null)}>
+                  Search all policies
+                </button>
+              )}
+              {documents.map((doc) => {
+                const active = selectedCategory === doc.category;
+                return (
+                  <button
+                    key={doc.filename}
+                    className={`kb-mini-item ${active ? 'active' : ''}`}
+                    onClick={() => {
+                      onSelectCategory(active ? null : doc.category);
+                      onSelectView('chat');
+                      onClose();
+                    }}
+                    title={`${doc.filename} · ${doc.document_code} · ${doc.indexed_chunks} chunks`}
+                  >
+                    <span className="kb-mini-name">{doc.short_name}</span>
+                    <span className="kb-mini-count">{doc.indexed_chunks}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         <div className="sidebar-footer">
-          <div className="tech-pill-row">
-            <span className="tech-pill">PyMuPDF</span>
-            <span className="tech-pill">ChromaDB</span>
-            <span className="tech-pill">BM25 RRF</span>
-            <span className="tech-pill">MiniLM-L6</span>
-          </div>
           {health && (
             <div className="footer-note">
-              Hybrid Search: <strong>{health.hybrid_search ? 'ON' : 'OFF'}</strong> · Dedup:{' '}
-              <strong>{health.deduplication ? 'ON' : 'OFF'}</strong>
+              <span className="status-dot online" /> {health.indexed_chunks} chunks indexed
             </div>
           )}
         </div>
