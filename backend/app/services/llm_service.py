@@ -147,8 +147,18 @@ def _extractive_grounded_answer(question: str, chunks: List[Dict[str, Any]]) -> 
     candidate_sentences: List[Tuple[float, str, Dict[str, Any]]] = []
     seen_norm = set()
 
+    # Detect when query explicitly targets a single credit card tier (not a comparison across tiers)
+    q_low = question.lower()
+    mentioned_tiers = {t for t in ("neo", "luxe", "metal") if t in q_low}
+    single_tier = next(iter(mentioned_tiers)) if len(mentioned_tiers) == 1 else None
+    other_tiers = ({"neo", "luxe", "metal"} - mentioned_tiers) if single_tier else set()
+
     for rank, chunk in enumerate(chunks):
         meta = chunk["metadata"]
+        sec_low = (meta.get("section") or "").lower()
+        # Skip chunks dedicated solely to a different card tier (prevents Luxe ₹1,20,000 leaking into Metal answer)
+        if single_tier and any(t in sec_low for t in other_tiers) and single_tier not in sec_low:
+            continue
         raw = chunk["text"]
         # Strip our leading context header bracket if present
         raw = re.sub(r"^\[[^\]]+\]\s*", "", raw).strip()
@@ -196,6 +206,11 @@ def _extractive_grounded_answer(question: str, chunks: List[Dict[str, Any]]) -> 
             chunk_weight = max(0.3, 1.0 - (rank * 0.18))
             has_figure_bonus = 0.15 if re.search(r"(₹|%|\bT\+\d|\b\d+\s*(?:months?|days?|years?|hours?))", sent, re.I) else 0.0
             score = (overlap * 0.7) + (chunk_weight * 0.25) + has_figure_bonus
+            # Penalize unrelated fee rows (e.g., "Card Replacement Fee" when asking about "Annual Fee")
+            if sent.lower().startswith("fee item:") and "fee item" not in q_low:
+                row_label = sent.split("|", 1)[0].replace("Fee Item:", "").strip().lower()
+                if not (set(tokenize(row_label)) & q_tokens):
+                    score -= 0.45
             # Boost explicit policy/exclusion statements
             if meta.get("chunk_type") in {"policy", "exclusion"}:
                 score += 0.1
@@ -227,7 +242,9 @@ def _extractive_grounded_answer(question: str, chunks: List[Dict[str, Any]]) -> 
 
         if best_idx < 0:
             break
-        _score, sent, _meta = remaining.pop(best_idx)
+        score_val, sent, _meta = remaining.pop(best_idx)
+        if score_val < 0.1 and chosen:
+            continue
         clean_sent = re.sub(r"\s*\[Reference [^\]]+\]\.?", "", sent).strip()
         if not clean_sent or clean_sent in chosen:
             continue
