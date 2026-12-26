@@ -10,10 +10,12 @@ from typing import Any, Dict, List, Tuple
 logger = logging.getLogger(__name__)
 
 # Corrupted glyph characters emitted by PDF extraction where the ₹ (U+20B9) rupee sign was drawn.
-# Note: Direct inspection of all 6 supplied FinBase PDFs via PyMuPDF revealed their font CMap emits
-# ASCII 'I' (0x49) for ₹ before digits (e.g., 'I1,000', 'I50,00,000', 'I1.2L'), while OCR emits '■'.
+# Direct inspection of all 6 FinBase PDFs across 151 pages revealed:
+#   - PyMuPDF prose extraction maps ₹ -> ASCII 'I' (0x49), e.g., 'I1,000', 'I50,00,000', 'I1.2L'
+#   - pdfplumber (pdfminer.six) table extraction maps ₹ -> ASCII 'n' (0x6e), e.g., 'n1,00,000', 'n1L', 'n10L'
+#   - OCR / some readers map ₹ -> '■' / '□' / '\ufffd'
 CORRUPTED_RUPEE_PATTERN = re.compile(r"[\u25a0\u25a1\u25aa\ufffd\uf0b7](?=\s*\d)")
-CMAP_I_RUPEE_PATTERN = re.compile(r"\bI(?=\d[\d,\.]*(?:[LkKmM])?\b)")
+CMAP_RUPEE_PATTERN = re.compile(r"\b[In](?=\d[\d,\.]*(?:[LkKmM])?\b)")
 # Also catch standalone square glyph before currency words/digits with optional space
 MARKDOWN_BOLD_PATTERN = re.compile(r"\*\*(.+?)\*\*")
 MARKDOWN_LINK_PATTERN = re.compile(r"\[([^\]]+)\]\(#[^)]+\)")
@@ -27,12 +29,12 @@ FAQ_RE = re.compile(r"^(Q\d{3}\s*:\s*.+)$")
 
 
 def normalize_rupee_symbols(text: str) -> str:
-    """Repair corrupted glyphs (■ / □ / \ufffd and PyMuPDF font-CMap 'I') representing ₹ before numbers.
+    """Repair corrupted glyphs (■ / □ / \ufffd, PyMuPDF 'I', pdfplumber 'n') representing ₹ before numbers.
 
-    This preserves every exact numerical value (e.g., I1,00,000 -> ₹1,00,000) without altering digits.
+    This preserves every exact numerical value (e.g., I1,00,000 or n1,00,000 -> ₹1,00,000) without altering digits.
     """
     text = CORRUPTED_RUPEE_PATTERN.sub("₹", text)
-    text = CMAP_I_RUPEE_PATTERN.sub("₹", text)
+    text = CMAP_RUPEE_PATTERN.sub("₹", text)
     return text
 
 

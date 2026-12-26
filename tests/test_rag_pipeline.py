@@ -33,14 +33,19 @@ from app.services.llm_service import (
 
 class TestPreprocessing:
     def test_corrupted_rupee_symbol_repair(self):
-        raw = "Minimum deposit is ■1,000 up to I50,00,000 and fee is I999 + 18% GST (waived at I1.2L)."
+        raw = "Min ■1,000, max I50,00,000, fee I999 (I1.2L), slab n1,00,000 to n10,00,000 (above n1L / n10L)."
         fixed = normalize_rupee_symbols(raw)
         assert "₹1,000" in fixed
         assert "₹50,00,000" in fixed
         assert "₹999" in fixed
         assert "₹1.2L" in fixed
+        assert "₹1,00,000" in fixed
+        assert "₹10,00,000" in fixed
+        assert "₹1L" in fixed
+        assert "₹10L" in fixed
         assert "■" not in fixed
         assert "I50,00,000" not in fixed
+        assert "n1,00,000" not in fixed
 
     def test_clean_text_preserves_financial_values_and_headings(self):
         raw = "Section 4: Interest Rate Mechanics\n**3.49%** per month   at  ■1,00,000\nT+2 business days\nPage 4 of 25\n"
