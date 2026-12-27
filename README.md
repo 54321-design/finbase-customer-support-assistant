@@ -226,28 +226,31 @@ Measured on the actual six FinBase PDFs with `all-MiniLM-L6-v2`, `chunk_size=700
 | Configuration | Indexed Chunks | Precision@K | Recall@K | MRR | Diversity | Avg Latency |
 |---|---|---|---|---|---|---|
 | Naive Baseline (No Dedup + Dense, K=4) | 1,010 | 0.955 | 0.946 | 0.964 | 0.991* | 73.58 ms |
-| Dedup + Dense Only (K=4) | 423 | 0.830 | **1.000** | 0.982 | 0.929 | 91.95 ms |
-| Proposed (Dedup + Hybrid RRF + Routing, K=3) | 423 | **0.964** | **1.000** | **1.000** | 0.941 | 238.95 ms |
-| **Proposed (Dedup + Hybrid RRF + Routing, K=4)** *(Production)* | 423 | **0.946** | **1.000** | **1.000** | 0.929 | 257.16 ms |
-| Proposed (Dedup + Hybrid RRF + Routing, K=5) | 423 | 0.914 | **1.000** | **1.000** | 0.929 | 181.47 ms |
+| Dedup + Dense Only (K=4) | 423 | 0.848 | **1.000** | 0.982 | 0.938 | 105.87 ms |
+| Proposed (Dedup + Hybrid RRF + Routing, K=3) | 423 | **0.964** | **1.000** | **1.000** | 0.941 | 189.13 ms |
+| **Proposed (Dedup + Hybrid RRF + Routing, K=4)** *(Production)* | 423 | **0.938** | **1.000** | **1.000** | 0.946 | 158.35 ms |
+| Proposed (Dedup + Hybrid RRF + Routing, K=5) | 423 | 0.914 | **1.000** | **1.000** | 0.929 | 161.39 ms |
 
 *\*Naive baseline diversity appears high solely because each duplicate FAQ carries a distinct label (`Q007`, `Q017`, `Q027`) even though the body text is identical.*
 
-### End-to-End Evaluation Summary (30 Questions, `extractive_fallback` Mode)
+### End-to-End Evaluation Summary (30 Questions, Live `gemini` Mode)
 | Metric | Measured Result |
 |---|---|
 | End-to-End Pass Rate | **93.3% (28 / 30)** |
 | Answer Value Accuracy (Answerable) | **92.9% (26 / 28)** |
-| Citation Accuracy (Source PDFs) | **100.0% (28 / 28)** |
+| Citation Accuracy (Source PDFs) | **96.4% (27 / 28)** |
 | Abstention Accuracy (Out-of-Domain) | **100.0% (2 / 2)** |
-| Groundedness Rate | **100.0%** |
+| Groundedness Rate (Automated Numeric Check) | **100.0%** |
 | Hallucination Rate | **0.0%** |
 | Numerical Verification Warnings | **0** |
 
+> **Honest Note:** This benchmark is a compact 30-question evaluation set (including 2 unanswerable queries) with automated PDF-level citation and verbatim value verification. A production release should expand to 100+ human-audited questions with section-level scoring and LLM-as-a-judge cross-checks. Note also that the false-positive abstention on cross-document `Q28` (where Gemini wrote a full answer with a minor trailing caveat) was fixed in the latest commit after this run.
+
 ### Iterative Improvements Made After Testing
-1. **FAQ-Core Deduplication**: Catching rotating synthetic tags (`PL-01..04`, `Risk Level 1..3`) reduced noise from 453 → 423 chunks and lifted Pass Rate from `90.0%` → **`93.3%`**.
-2. **PyMuPDF Font-CMap Rupee Repair**: Discovered `₹` emitted as ASCII `'I'` (`0x49`) across 41 distinct currency tokens (`I50,00,000` → `₹50,00,000`).
-3. **Greedy Coverage Sentence Selection**: Upgraded extractive fallback so multi-part questions cover both sub-topics cleanly.
+1. **FAQ-Core Deduplication**: Catching rotating synthetic tags (`PL-01..04`, `Risk Level 1..3`) reduced noise from 1,010 → **423 chunks (58.1% reduction)** and raised Recall@4 from `0.946 → 1.000`.
+2. **Dual Font-CMap Rupee Repair**: Discovered `₹` emitted as ASCII `'I'` (`0x49`) by PyMuPDF prose extraction and `'n'` (`0x6e`) by `pdfplumber` table extraction across all 6 PDFs — restored cleanly without altering digits.
+3. **Follow-Up Tier Substitution & False-Abstention Guard**: Improved contrast follow-ups (e.g., *"and what about the metal card?"* → *"What is the annual fee for the FinBase Metal card?"*) and prevented trailing caveats from hiding citations on complete answers.
+4. **Singleton Gemini Client**: Cached `genai.Client` with one-time retry on closed HTTP clients for reliable cloud serving.
 
 ### Automated Tests
 ```bash
