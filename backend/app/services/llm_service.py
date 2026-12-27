@@ -267,6 +267,20 @@ class LLMService:
         self.model_name = settings.llm_model
         self.api_key = settings.effective_api_key
         self._active_mode = self._resolve_mode()
+        self._gemini_client = None
+        self._openai_client = None
+
+    def _get_gemini_client(self):
+        if self._gemini_client is None:
+            from google import genai
+            self._gemini_client = genai.Client(api_key=self.api_key)
+        return self._gemini_client
+
+    def _get_openai_client(self):
+        if self._openai_client is None:
+            from openai import OpenAI
+            self._openai_client = OpenAI(api_key=self.api_key, base_url=self.settings.openai_base_url)
+        return self._openai_client
 
     def _resolve_mode(self) -> str:
         if self.provider == "gemini" and self.api_key:
@@ -280,29 +294,41 @@ class LLMService:
         return self._active_mode
 
     def _call_gemini(self, user_prompt: str) -> str:
-        from google import genai
         from google.genai import types
 
-        client = genai.Client(api_key=self.api_key)
-        response = client.models.generate_content(
-            model=self.model_name,
-            contents=user_prompt,
-            config=types.GenerateContentConfig(
-                system_instruction=SYSTEM_INSTRUCTION,
-                temperature=0.0,
-                max_output_tokens=512,
-            ),
+        cfg = types.GenerateContentConfig(
+            system_instruction=SYSTEM_INSTRUCTION,
+            temperature=0.0,
+            max_output_tokens=600,
         )
-        return (response.text or "").strip()
+        try:
+            client = self._get_gemini_client()
+            response = client.models.generate_content(
+                model=self.model_name,
+                contents=user_prompt,
+                config=cfg,
+            )
+            return (response.text or "").strip()
+        except Exception as exc:
+            # One safe retry with a fresh client if an underlying HTTP client closed
+            if "closed" in str(exc).lower():
+                logger.warning("Gemini HTTP client closed — recreating client and retrying once.")
+                self._gemini_client = None
+                client = self._get_gemini_client()
+                response = client.models.generate_content(
+                    model=self.model_name,
+                    contents=user_prompt,
+                    config=cfg,
+                )
+                return (response.text or "").strip()
+            raise
 
     def _call_openai_compatible(self, user_prompt: str) -> str:
-        from openai import OpenAI
-
-        client = OpenAI(api_key=self.api_key, base_url=self.settings.openai_base_url)
+        client = self._get_openai_client()
         completion = client.chat.completions.create(
             model=self.model_name,
             temperature=0.0,
-            max_tokens=512,
+            max_tokens=600,
             messages=[
                 {"role": "system", "content": SYSTEM_INSTRUCTION},
                 {"role": "user", "content": user_prompt},
@@ -354,16 +380,22 @@ class LLMService:
         if not answer:
             return build_abstention_message("not_found"), "safeguard_abstention", True, []
 
-        # Detect if the LLM itself abstained
+        # Detect genuine LLM abstentions (avoid false positives when a detailed answer
+        # fully answers part of a question and adds a brief trailing caveat).
         abstain_markers = [
             "couldn't find information",
             "could not find information",
+            "couldn't find sufficient",
+            "could not find sufficient",
             "not available in the provided",
             "not mentioned in the provided",
             "does not contain information",
             "insufficient information in the",
         ]
-        llm_abstained = any(m in answer.lower() for m in abstain_markers)
+        head_lower = answer.lower()[:180]
+        llm_abstained = any(m in head_lower for m in abstain_markers) or (
+            len(answer) < 260 and any(m in answer.lower() for m in abstain_markers)
+        )
 
         warnings = verify_numerical_fidelity(answer, raw_context_only)
         return answer, mode, llm_abstained, warnings

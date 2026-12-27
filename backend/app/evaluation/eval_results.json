@@ -1,5 +1,5 @@
 {
-  "evaluated_at": "2026-12-26T17:59:08.049645+00:00",
+  "evaluated_at": "2026-12-27T07:31:39.469341+00:00",
   "embedding_model": "all-MiniLM-L6-v2",
   "chunk_size": 700,
   "chunk_overlap": 100,
@@ -24,12 +24,12 @@
       "config_name": "Dedup + Dense Only",
       "top_k": 4,
       "indexed_chunks": 423,
-      "precision_at_k": 0.8304,
+      "precision_at_k": 0.8482,
       "recall_at_k": 1.0,
       "mrr": 0.9821,
       "source_accuracy": 1.0,
-      "chunk_diversity": 0.9286,
-      "avg_latency_ms": 91.95
+      "chunk_diversity": 0.9375,
+      "avg_latency_ms": 105.87
     },
     {
       "config_name": "Proposed (Dedup + Hybrid RRF + Routing, K=3)",
@@ -40,18 +40,18 @@
       "mrr": 1.0,
       "source_accuracy": 1.0,
       "chunk_diversity": 0.9405,
-      "avg_latency_ms": 238.95
+      "avg_latency_ms": 189.13
     },
     {
       "config_name": "Proposed (Dedup + Hybrid RRF + Routing, K=4)",
       "top_k": 4,
       "indexed_chunks": 423,
-      "precision_at_k": 0.9464,
+      "precision_at_k": 0.9375,
       "recall_at_k": 1.0,
       "mrr": 1.0,
       "source_accuracy": 1.0,
-      "chunk_diversity": 0.9286,
-      "avg_latency_ms": 257.16
+      "chunk_diversity": 0.9464,
+      "avg_latency_ms": 158.35
     },
     {
       "config_name": "Proposed (Dedup + Hybrid RRF + Routing, K=5)",
@@ -62,7 +62,7 @@
       "mrr": 1.0,
       "source_accuracy": 1.0,
       "chunk_diversity": 0.9286,
-      "avg_latency_ms": 181.47
+      "avg_latency_ms": 161.39
     }
   ],
   "end_to_end": {
@@ -71,12 +71,12 @@
     "unanswerable_questions": 2,
     "end_to_end_pass_rate": 0.9333,
     "answer_value_accuracy": 0.9286,
-    "citation_accuracy": 1.0,
+    "citation_accuracy": 0.9643,
     "abstention_accuracy": 1.0,
     "groundedness_rate": 1.0,
     "hallucination_rate": 0.0,
     "numerical_warnings": 0,
-    "generation_mode": "extractive_fallback"
+    "generation_mode": "gemini"
   },
   "results_table": [
     {
@@ -84,27 +84,25 @@
       "type": "direct_factual",
       "question": "What is the minimum fixed deposit amount?",
       "expected": "₹1,000 minimum deposit (up to ₹50,00,000 per booking).",
-      "actual_answer": "Based on the official FinBase knowledge base:\n\n- 7-Day Minimum Holding Rule: If a Fixed Deposit is closed prematurely within 7 days from the booking date, zero interest is payable under RBI regulations.\n- Under Section 1, the maximum deposit amount per single booking is ₹50,00,000 (50 Lakhs).\n- Premature Withdrawal Per",
+      "actual_answer": "The minimum deposit amount for a digital Fixed Deposit at FinBase is **₹1,000** per booking.",
       "expected_sources": [
         "sample_1.pdf"
       ],
       "actual_sources": [
         "sample_1.pdf"
       ],
-      "missing_values": [
-        "1,000"
-      ],
+      "missing_values": [],
       "abstained": false,
       "confidence": "high",
       "confidence_score": 0.67,
-      "status": "Partial"
+      "status": "Pass"
     },
     {
       "id": "Q02",
       "type": "numerical",
       "question": "What is the FD interest rate for senior citizens on a 1-year fixed deposit?",
       "expected": "8.00% p.a. (regular rate 7.50% p.a. plus 0.50% p.a. senior citizen advantage for age 60+).",
-      "actual_answer": "Based on the official FinBase knowledge base:\n\n- Under Section 1, senior citizens (aged 60 and above) receive an extra 0.50% p.a. over the regular rate of 7.50% p.a., earning an effective rate of 8.00% p.a. on a 1 to 2-year FD.\n- 7-Day Minimum Holding Rule: If a Fixed Deposit is closed prematurely within 7 days from th",
+      "actual_answer": "For a 1-year Fixed Deposit, senior citizens (aged 60 and above) receive an extra 0.50% p.a. over the regular rate of 7.50% p.a., earning an effective rate of **8.00% p.a.** (compounded quarterly) for a tenure of 1 year to less than 2 years.",
       "expected_sources": [
         "sample_1.pdf"
       ],
@@ -122,7 +120,7 @@
       "type": "conditional",
       "question": "What happens if I break my Fixed Deposit prematurely within 7 days of booking?",
       "expected": "Zero interest is payable if closed within 7 days; otherwise a 1.00% penalty applies to the contracted interest rate.",
-      "actual_answer": "Based on the official FinBase knowledge base:\n\n- 7-Day Minimum Holding Rule: If a Fixed Deposit is closed prematurely within 7 days from the booking date, zero interest is payable under RBI regulations.\n- Premature Withdrawal Permitted: Customers may break or liquidate their Fixed Deposit at any time through the FinBas",
+      "actual_answer": "If you break your Fixed Deposit prematurely within 7 days from the booking date, zero interest is payable under RBI regulations.",
       "expected_sources": [
         "sample_1.pdf"
       ],
@@ -140,7 +138,7 @@
       "type": "direct_factual",
       "question": "What is the TDS rate if a valid PAN is not linked to my account for FD interest?",
       "expected": "20% TDS is statutorily deducted without a valid PAN (10% otherwise above ₹40,000 / ₹50,000 for senior citizens).",
-      "actual_answer": "Based on the official FinBase knowledge base:\n\n- Non-PAN Penalty: If a valid PAN is not linked to the customer account, TDS is statutorily deducted at 20%.\n- Premature Penalty: A penalty of 1.00% is deducted from the contracted interest rate applicable for the period the FD actually remained open.\n- TDS Threshold: TDS ",
+      "actual_answer": "If a valid PAN is not linked to your account, TDS is statutorily deducted at 20% for FD interest. \n\nIf you have any further questions, please contact FinBase customer support at 1800-346-2273 or support@finbase.com.",
       "expected_sources": [
         "sample_1.pdf"
       ],
@@ -159,7 +157,7 @@
       "type": "numerical",
       "question": "What is the minimum amount to start a Mutual Fund SIP and buy 24K digital gold on FinBase?",
       "expected": "₹100 per month for SIP and ₹10 for 24K digital gold.",
-      "actual_answer": "Based on the official FinBase knowledge base:\n\n- Minimum Purchase: Customers can buy digital gold starting from as low as ₹10.\n- Under Section 4, you can start a Mutual Fund Systematic Investment Plan (SIP) with as low as ₹100 per month with 0% distributor commission.\n- Direct Mutual Funds: FinBase Wealth provides acce",
+      "actual_answer": "Based on the FinBase knowledge base:\n\n* **Mutual Fund SIP:** You can start a Systematic Investment Plan (SIP) with as low as **₹100 per month** (with 0% distributor commission).\n* **24K Digital Gold:** You can purchase digital gold starting from as low as **₹10**.",
       "expected_sources": [
         "sample_1.pdf"
       ],
@@ -177,7 +175,7 @@
       "type": "comparison",
       "question": "What is the difference between regular and senior citizen FD rates for 1 to 2 years?",
       "expected": "Regular rate is 7.50% p.a. and senior citizen rate is 8.00% p.a. (an extra 0.50% p.a.).",
-      "actual_answer": "Based on the official FinBase knowledge base:\n\n- Tenure Bucket: 1 year to less than 2 years | Regular Customer Rate (p.a.): 7.50% p.a. | Senior Citizen Rate (60+ yrs): 8.00% p.a. | Compounding Frequency: Quarterly Compounded\n- Senior Citizen Rate Advantage: Senior citizen depositors aged 60 years and above are entitled",
+      "actual_answer": "For a Fixed Deposit with a tenure of 1 year to less than 2 years (or 1 to 2 years), the regular customer rate is **7.50% p.a.** and the senior citizen rate (for depositors aged 60 years and above) is **8.00% p.a.** \n\nSenior citizen depositors are entitled to an additional interest rate of **0.50% p.a.** over the regula",
       "expected_sources": [
         "sample_1.pdf"
       ],
@@ -195,7 +193,7 @@
       "type": "direct_factual",
       "question": "Does FinBase offer cryptocurrency trading or Bitcoin wallets?",
       "expected": "No, FinBase explicitly does NOT offer cryptocurrency trading, Bitcoin/Ethereum wallets, or virtual digital asset exchange facilities.",
-      "actual_answer": "Based on the official FinBase knowledge base:\n\n- Under Section 22, FinBase explicitly does NOT offer cryptocurrency trading, Bitcoin wallets, or virtual digital asset exchange services.\n- Cryptocurrency & Virtual Digital Assets: FinBase does NOT provide cryptocurrency trading, Bitcoin/Ethereum wallets, or virtual digit",
+      "actual_answer": "No, FinBase does not offer cryptocurrency trading or Bitcoin wallets. \n\nUnder Section 22: Explicit Product Exclusions & Unsupported Services Policy, FinBase explicitly states that it does NOT provide cryptocurrency trading, Bitcoin/Ethereum wallets, or virtual digital asset exchange facilities.",
       "expected_sources": [
         "sample_1.pdf"
       ],
@@ -213,7 +211,7 @@
       "type": "direct_factual",
       "question": "What is the standard daily UPI transaction limit and frequency limit?",
       "expected": "Up to ₹1,00,000 per calendar day and maximum 20 outbound transactions per rolling 24-hour window.",
-      "actual_answer": "Based on the official FinBase knowledge base:\n\n- Under Section 3, the standard daily UPI transaction limit is ₹1,00,000 or a maximum of 20 outbound transactions per rolling 24-hour window.\n- Transaction Frequency Limit: Maximum 20 outbound UPI payments per rolling 24-hour window.\n- Standard Daily UPI Limit: Up to ₹1,00",
+      "actual_answer": "Based on the FinBase knowledge base, the standard daily UPI transaction limits and frequency limits are as follows:\n\n* **Daily UPI Limit:** Up to ₹1,00,000 per calendar day across peer-to-peer (P2P) transfers (also referenced as ₹1,00,000 under FAQ entries).\n* **Transaction Frequency Limit:** Maximum 20 outbound UPI pa",
       "expected_sources": [
         "sample_2.pdf"
       ],
@@ -232,7 +230,7 @@
       "type": "conditional",
       "question": "What are the UPI limits after resetting my PIN?",
       "expected": "Outward UPI payments are restricted to ₹5,000 for the initial 24 hours after a PIN reset, after which the full ₹1,00,000 daily limit unlocks.",
-      "actual_answer": "Based on the official FinBase knowledge base:\n\n- Under Section 1, there is a security cooling period restricting outward UPI payments to a maximum of ₹5,000 for the first 24 hours after a PIN reset.\n- Outward UPI payments are restricted to a maximum cumulative limit of ₹5,000 for the initial 24 hours following the PIN ",
+      "actual_answer": "After resetting your UPI PIN, the security cooling period restricts outward UPI payments to a maximum cumulative limit of **₹5,000** for the initial 24 hours. The full standard daily limit of **₹1,00,000** automatically unlocks exactly 24 hours after PIN registration.",
       "expected_sources": [
         "sample_2.pdf"
       ],
@@ -251,7 +249,7 @@
       "type": "paraphrased",
       "question": "What happens when a UPI payment fails after the amount is debited?",
       "expected": "Failed debits are automatically reversed within T+2 business days; delays beyond T+2 attract ₹100 per calendar day compensation.",
-      "actual_answer": "Based on the official FinBase knowledge base:\n\n- When money is debited from a customer's account but the transaction fails or the beneficiary does not receive the credit:\n- Under Section 2, failed UPI debits are automatically credited back within T+2 business days under RBI and NPCI guidelines. [Reference\n- Mandatory A",
+      "actual_answer": "When a UPI payment fails after the amount is debited from your account:\n\n* **Mandatory Auto-Reversal TAT:** Under RBI and NPCI Harmonization of TAT guidelines, the failed transaction will be automatically reversed and credited back to your account within **T+2 business days** (where T is the transaction date).\n* **Dela",
       "expected_sources": [
         "sample_2.pdf"
       ],
@@ -269,7 +267,7 @@
       "type": "numerical",
       "question": "What compensation is payable if my failed UPI refund takes longer than T+2 business days?",
       "expected": "₹100 per calendar day of delay, deposited directly without requiring a manual claim.",
-      "actual_answer": "Based on the official FinBase knowledge base:\n\n- If the reversal takes longer than T+2 business days, FinBase compensates the customer ₹100 per calendar day of delay.\n- Mandatory Auto-Reversal TAT: Under RBI and NPCI Harmonization of TAT guidelines, failed transactions must be automatically reversed and credited back t",
+      "actual_answer": "If your failed UPI refund takes longer than T+2 business days, FinBase compensates you **₹100 per calendar day of delay**. \n\nKey details regarding this compensation:\n* **Calculation:** Compensation is calculated from the expiry of the T+2 window until the exact credit date.\n* **Crediting:** It is deposited directly int",
       "expected_sources": [
         "sample_2.pdf"
       ],
@@ -287,7 +285,7 @@
       "type": "direct_factual",
       "question": "What does UPI response code U69 mean?",
       "expected": "U69 indicates a temporary NPCI timeout between the switch and beneficiary bank; auto-reversal initiates within T+2 days if debited.",
-      "actual_answer": "Based on the official FinBase knowledge base:\n\n- Protocol ID Response Code System Meaning Customer Message Action PAY-ERR-601 U16 Risk Threshold Exceeded Payment blocked for security Prompt Biometric Step-up PAY-ERR-602 U30 Beneficiary Bank Offline Beneficiary bank unreachable Retry in 15 mins PAY-ERR-603 U69 NPCI Time",
+      "actual_answer": "Based on the FinBase knowledge base, UPI response code **U69** means an **NPCI Timeout** (or a temporary network timeout between the switch and the beneficiary bank), with the system meaning \"Processing payment.\" \n\nPlease note a discrepancy in the provided documentation regarding timelines:\n* **Protocol guidelines** st",
       "expected_sources": [
         "sample_2.pdf"
       ],
@@ -305,7 +303,7 @@
       "type": "direct_factual",
       "question": "When do I receive provisional credit for a disputed merchant transaction?",
       "expected": "Within 7 working/business days for eligible merchant disputes raised within 3 calendar days.",
-      "actual_answer": "Based on the official FinBase knowledge base:\n\n- Under Section 3, eligible disputed merchant transactions receive provisional credit within 7 business days while bank arbitration proceeds.\n- Customers can dispute unauthorized, double, or incorrect merchant debits through the FinBase App under 'Transaction Details -> Re",
+      "actual_answer": "For eligible disputed merchant transactions, provisional credit is credited to your savings account within 7 working days while bank arbitration proceeds (as stated in Section 3). \n\n*(Note: FAQ Q006 references that provisional credit is received within 7 business days, reflecting a discrepancy between the main policy b",
       "expected_sources": [
         "sample_2.pdf"
       ],
@@ -323,7 +321,7 @@
       "type": "direct_factual",
       "question": "What are the annual fees and cashback benefits on the FinBase Neo Credit Card?",
       "expected": "Lifetime Free (₹0 joining and ₹0 annual fee), flat 1.0% unlimited cashback on eligible retail transactions (excludes fuel, wallet reloads, cash withdrawals, utility).",
-      "actual_answer": "Based on the official FinBase knowledge base:\n\n- Under Section 1.1, the FinBase Neo Credit Card is 100% Lifetime Free with zero joining and zero renewal fees. [Reference Cardholder\n- Rewards & Cashback: Flat 1.0% unlimited cashback on all eligible retail POS and online e-commerce transactions.\n- 1.1 FinBase Neo Credit ",
+      "actual_answer": "Based on the FinBase knowledge base, the details for the FinBase Neo Credit Card are:\n\n* **Annual and Joining Fees:** Lifetime Free with zero joining fee and zero annual/renewal fee forever (₹0).\n* **Rewards & Cashback:** Flat 1.0% unlimited cashback on all eligible retail POS and online e-commerce transactions. \n* **E",
       "expected_sources": [
         "sample_3.pdf"
       ],
@@ -341,25 +339,27 @@
       "type": "conditional",
       "question": "How can I waive the annual fee on the FinBase Luxe Credit Card?",
       "expected": "Annual fee is ₹999 + 18% GST and is 100% waived if annual spend exceeds ₹1,20,000 in the preceding membership year.",
-      "actual_answer": "Based on the official FinBase knowledge base:\n\n- 1.2 FinBase Luxe Credit Card (Lifestyle & Travel)\n- Annual Fee Waiver: The annual fee for subsequent years is 100% waived if the total annual card spend exceeds ₹1,20,000 in the preceding membership year.\n- Joining & Annual Fee: ₹999 + 18% GST.\n- Fee Item: Monthly Financ",
+      "actual_answer": "To waive the annual fee on the FinBase Luxe Credit Card for subsequent years, your total annual card spend must exceed ₹1,20,000. \n\n*Please note a discrepancy in the provided documentation:* \n* Section 1.2 states that the annual fee is 100% waived if the total annual card spend exceeds **₹1,20,000 in the preceding memb",
       "expected_sources": [
         "sample_3.pdf"
       ],
       "actual_sources": [
         "sample_3.pdf"
       ],
-      "missing_values": [],
+      "missing_values": [
+        "999"
+      ],
       "abstained": false,
       "confidence": "high",
       "confidence_score": 0.8,
-      "status": "Pass"
+      "status": "Partial"
     },
     {
       "id": "Q16",
       "type": "comparison",
       "question": "Compare the foreign currency markup fee across FinBase Neo, Luxe, and Metal credit cards.",
       "expected": "Neo: 3.50%, Luxe: 1.50%, Metal: 1.00% (+ GST per Section 21).",
-      "actual_answer": "According to the **Credit Cards** policy (Section 20: Credit Card Processing Rules & Security Standards 20):\n- Fee Item: Annual Membership Fee | FinBase Neo: n0 (Lifetime Free) | FinBase Luxe: n999 + GST (Waived at n1.2L spend) | FinBase Metal: n4,999 + GST (Waived at n5L spend)\n- Fee Item: Monthly Finance Charge (APR)",
+      "actual_answer": "According to the **Credit Cards** policy (Section 20: Credit Card Processing Rules & Security Standards 20):\n- Fee Item: Annual Membership Fee | FinBase Neo: ₹0 (Lifetime Free) | FinBase Luxe: ₹999 + GST (Waived at ₹1.2L spend) | FinBase Metal: ₹4,999 + GST (Waived at ₹5L spend)\n- Fee Item: Monthly Finance Charge (APR)",
       "expected_sources": [
         "sample_3.pdf"
       ],
@@ -377,7 +377,7 @@
       "type": "numerical",
       "question": "What is the interest rate (APR) charged on unpaid credit card bills?",
       "expected": "3.49% per month (effective 41.88% per annum).",
-      "actual_answer": "Based on the official FinBase knowledge base:\n\n- Unpaid statement balances attract interest at 3.49% per month (effective 41.88% per annum), calculated from transaction date until full realization.\n- 3.3 Finance Charges and Annual Percentage Rate (APR)\n- Structured Table — Section 20: Credit Card Processing Rules & Sec",
+      "actual_answer": "Based on the official FinBase knowledge base:\n\n- Unpaid statement balances attract interest at 3.49% per month (effective 41.88% per annum), calculated from transaction date until full realization.\n- 3.3 Finance Charges and Annual Percentage Rate (APR)\n- Cash advances from ATMs do not enjoy any grace period; interest a",
       "expected_sources": [
         "sample_3.pdf"
       ],
@@ -396,7 +396,7 @@
       "type": "direct_factual",
       "question": "How is the Minimum Amount Due (MAD) calculated on FinBase credit cards?",
       "expected": "5% of total outstanding balance or ₹250 (whichever is higher), plus taxes, EMI installments, and overdue amounts.",
-      "actual_answer": "Based on the official FinBase knowledge base:\n\n- 3.2 Minimum Amount Due (MAD) Calculation\n- Paying only the Minimum Amount Due keeps the account in good standing with credit bureaus but attracts finance charges on the remaining unpaid balance.\n- MAD is calculated as 5% of the total outstanding balance, or ₹250 (whichev",
+      "actual_answer": "The Minimum Amount Due (MAD) on FinBase credit cards is calculated as:\n\n* **5% of the total outstanding balance** or **₹250** (whichever is higher/greater), **plus**\n* All applicable taxes, \n* EMI installments, and \n* Overdue amounts from prior cycles (or past overdue amounts). \n\n*(Note: Section 3.2 states the higher o",
       "expected_sources": [
         "sample_3.pdf"
       ],
@@ -414,7 +414,7 @@
       "type": "direct_factual",
       "question": "Is the FinBase Digital Savings Account a zero balance account?",
       "expected": "Yes, 100% zero-balance account with no Minimum Average Balance (MAB) requirement and zero penalty.",
-      "actual_answer": "Based on the official FinBase knowledge base:\n\n- Zero Minimum Balance: The FinBase Digital Savings Account operates on a 100% zero-balance structure.\n- Incremental balance above ₹10L Interest is compounded on a quarterly basis and deposited directly into the savings account.\n- Zero Penalty: Customers face zero penalty ",
+      "actual_answer": "Yes, the FinBase Digital Savings Account is a 100% zero-balance account. It operates with no Minimum Average Balance (MAB) requirement and carries zero penalty fees or account maintenance charges for maintaining a low or zero balance.",
       "expected_sources": [
         "sample_4.pdf"
       ],
@@ -432,7 +432,7 @@
       "type": "numerical",
       "question": "What are the savings account interest rate slabs?",
       "expected": "Up to ₹1,00,000: 3.50% p.a.; above ₹1,00,000 to ₹10,00,000: 6.00% p.a.; above ₹10,00,000: 7.00% p.a.",
-      "actual_answer": "Based on the official FinBase knowledge base:\n\n- Incremental balance above ₹10L Interest is compounded on a quarterly basis and deposited directly into the savings account.\n- Daily Balance Slab: Up to n1,00,000 | Annual Interest Rate (p.a.): 3.50% p.a. | Calculation Basis: Daily ledger closing balance\n- Daily Balance S",
+      "actual_answer": "Based on the official FinBase knowledge base:\n\n- Incremental balance above ₹10L Interest is compounded on a quarterly basis and deposited directly into the savings account.\n- Daily Balance Slab: Up to ₹1,00,000 | Annual Interest Rate (p.a.): 3.50% p.a. | Calculation Basis: Daily ledger closing balance\n- Daily Balance S",
       "expected_sources": [
         "sample_4.pdf"
       ],
@@ -486,7 +486,7 @@
       "type": "conditional",
       "question": "What is the foreclosure charge if I close my personal loan after 26 months?",
       "expected": "1.5% of the outstanding principal plus 18% GST (after completing 24 months).",
-      "actual_answer": "Based on the official FinBase knowledge base:\n\n- If the loan is foreclosed after completing 24 months, the foreclosure charge is reduced to 1.5% of the outstanding principal.\n- As per Section 4.2, if the personal loan is foreclosed after completing 24 months, the applicable charge is reduced to 1.5% of the outstanding ",
+      "actual_answer": "Based on the FinBase knowledge base:\n\nIf you close your personal loan after completing 26 months (which is after completing 24 months):\n* **Policy Section 6.2** states that the foreclosure charge is reduced to **1.5% of the outstanding principal**.\n* **FAQ Directory (Q002)** states that the applicable charge is **1.5% ",
       "expected_sources": [
         "sample_5.pdf"
       ],
@@ -504,7 +504,7 @@
       "type": "numerical",
       "question": "What is the minimum CIBIL score and processing fee for a FinBase personal loan?",
       "expected": "Minimum credit score of 720; processing fee is 1.5% of sanctioned loan amount (min ₹1,000, max ₹15,000) + 18% GST.",
-      "actual_answer": "Based on the official FinBase knowledge base:\n\n- Minimum Score Requirement: A bureau score (TransUnion CIBIL or Experian) of not less than 720 is mandatory.\n- Fee Category: Application Processing Fee | Standard Charge: 1.5% of loan amount (Min n1,000, Max n15,000) | Tax Applicability: 18% GST Extra | Waiver Condition: ",
+      "actual_answer": "Based on the FinBase knowledge base:\n\n* **Minimum CIBIL Score:** A minimum bureau credit score (TransUnion CIBIL or Experian) of **720** is mandatory for personal loans.\n* **Processing Fee:** The standard processing fee is **1.5%** of the gross sanctioned loan amount, subject to a minimum of **₹1,000** and a maximum of",
       "expected_sources": [
         "sample_5.pdf"
       ],
@@ -522,27 +522,25 @@
       "type": "multi_condition",
       "question": "What documents and requirements are needed for Video KYC verification?",
       "expected": "Original physical PAN card (no photocopies/scans), blank white sheet of paper, black/blue pen for live signature, high-speed internet with camera/mic, and GPS enabled in India (Mon-Sat 9 AM-8 PM IST).",
-      "actual_answer": "Based on the official FinBase knowledge base:\n\n- Completed via Video KYC (V-KYC) or in-person verification.\n- Validity: Strictly valid for 12 months, within which Full Video KYC must be completed to prevent account restriction.\n- Operating Hours: Video KYC agents are available Monday through Saturday from 9:00 AM to 8:",
+      "actual_answer": "Based on the FinBase knowledge base, the documents and requirements needed for Video KYC verification are:\n\n* **Original physical PAN card** in hand (must be a laminated original card; screenshots or photocopies are strictly rejected).\n* **A blank white sheet of paper** and a **black or blue pen** for live on-camera si",
       "expected_sources": [
         "sample_6.pdf"
       ],
       "actual_sources": [
         "sample_6.pdf"
       ],
-      "missing_values": [
-        "white sheet"
-      ],
+      "missing_values": [],
       "abstained": false,
       "confidence": "high",
       "confidence_score": 0.73,
-      "status": "Partial"
+      "status": "Pass"
     },
     {
       "id": "Q26",
       "type": "direct_factual",
       "question": "Which Officially Valid Documents (OVDs) are accepted for KYC?",
       "expected": "Aadhaar Card, PAN Card, Indian Passport, Driving License, and Voter ID Card.",
-      "actual_answer": "Based on the official FinBase knowledge base:\n\n- Under Section 2, FinBase accepts 5 OVDs: Aadhaar Card, PAN Card, Passport, Driving License, and Voter ID Card. [Reference KYC &\n- Indian Passport (Must be valid and unexpired).\n- PAN Card (Mandatory for credit cards, personal loans, and deposits exceeding ₹50,000).\n- Aad",
+      "actual_answer": "In accordance with RBI Master Directions on KYC, FinBase accepts the following 5 Officially Valid Documents (OVDs) for identity and address verification:\n\n1. **Aadhaar Card** (Via UIDAI DigiLocker OTP or masked paper e-Aadhaar)\n2. **PAN Card** (Mandatory for credit cards, personal loans, and deposits exceeding ₹50,000)",
       "expected_sources": [
         "sample_6.pdf"
       ],
@@ -560,7 +558,7 @@
       "type": "conditional",
       "question": "What is the Zero Liability fraud policy if I report unauthorized fraud within 3 days?",
       "expected": "Zero Liability (100% refund) if reported within 3 calendar days of receiving the alert; capped at ₹5,000 if reported in 4 to 7 calendar days.",
-      "actual_answer": "Based on the official FinBase knowledge base:\n\n- Under Section 5, customers have Zero Liability (100% refund) if third-party electronic fraud is reported within 3 calendar days of receiving the transaction alert.\n- Applies when unauthorized fraud occurs due to contributory negligence, fraud, or deficiency on the part o",
+      "actual_answer": "Under FinBase's Electronic Fraud & Zero Liability Policy (Section 5), you have **Zero Liability (100% refund)** under the following conditions:\n\n* When unauthorized fraud occurs due to contributory negligence, fraud, or deficiency on the part of FinBase.\n* In third-party breaches where you notify FinBase within **3 cal",
       "expected_sources": [
         "sample_6.pdf"
       ],
@@ -578,20 +576,17 @@
       "type": "cross_document",
       "question": "What is the UPI daily limit after PIN reset and what is the minimum FD deposit amount?",
       "expected": "UPI outward limit is ₹5,000 during the first 24 hours after PIN reset (sample_2.pdf); minimum FD deposit is ₹1,000 (sample_1.pdf).",
-      "actual_answer": "Based on the official FinBase knowledge base:\n\n- Outward UPI payments are restricted to a maximum cumulative limit of ₹5,000 for the initial 24 hours following the PIN reset.\n- Full ₹1,00,000 daily limit automatically unlocks exactly 24 hours after PIN registration.\n- 7-Day Minimum Holding Rule: If a Fixed Deposit is c",
+      "actual_answer": "Based on the FinBase knowledge base:\n\n* **UPI Daily Limit After PIN Reset:** \n  * For the initial 24 hours following a UPI PIN reset, outward UPI payments are restricted to a maximum cumulative limit of ₹5,000.\n  * The full standard daily UPI limit of up to ₹1,00,000 per calendar day automatically unlocks exactly 24 ho",
       "expected_sources": [
         "sample_2.pdf",
         "sample_1.pdf"
       ],
-      "actual_sources": [
-        "sample_1.pdf",
-        "sample_2.pdf"
-      ],
+      "actual_sources": [],
       "missing_values": [],
-      "abstained": false,
-      "confidence": "high",
-      "confidence_score": 0.68,
-      "status": "Pass"
+      "abstained": true,
+      "confidence": "none",
+      "confidence_score": 0.3,
+      "status": "Fail"
     },
     {
       "id": "Q29",
